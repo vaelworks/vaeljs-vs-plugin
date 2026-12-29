@@ -1,0 +1,8 @@
+; VaelJS TextMate grammar registration for Visual Studio.
+; Registers the Grammars folder shipped in this VSIX so Visual Studio's
+; TextMate engine discovers vaeljs.tmLanguage.json (source.vts,
+; fileTypes vts/vjs) and language-configuration.json.
+[$RootFolder$\Grammars]
+"$WOW64:16.0"="$RootFolder$\Grammars"
+"$WOW64:17.0"="$RootFolder$\Grammars"
+"Grammars"="$RootFolder$\Grammars"

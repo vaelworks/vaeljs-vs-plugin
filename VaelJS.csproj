@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Visual Studio TextMate grammar VSIX scaffold (no compiled code).
+    Building requires Visual Studio 2022 with the VSIX / extension
+    development workload (Microsoft.VSSDK.BuildTools targets), which
+    packages source.extension.vsixmanifest, the TextMate grammar and
+    language configuration under Grammars\, and vaeljs.pkgdef into a
+    single .vsix. On a machine without those targets `msbuild` still
+    evaluates this project; CI uses a windows-latest runner with
+    microsoft/setup-msbuild.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <ProjectTypeGuids>{82b43b9b-a64c-4ad2-bd27-1374d86279aa};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <ProjectGuid>{B8E2D5A1-7C4F-4E2A-9D3B-5F6A7C8E9D0B}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AssemblyName>VaelJS</AssemblyName>
+    <RootNamespace>VaelJS</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <VsixType>TextMate</VsixType>
+    <CreateVsixContainer>true</CreateVsixContainer>
+    <DeployExtension>false</DeployExtension>
+    <IncludeAssemblyInVSIXContainer>false</IncludeAssemblyInVSIXContainer>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="16.11.35" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <VSIXSourceItem Include="source.extension.vsixmanifest" />
+    <Content Include="vaeljs.pkgdef">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <IncludeInVSIX>true</IncludeInVSIX>
+      <VSIXSubpath>\</VSIXSubpath>
+    </Content>
+    <Content Include="Grammars\vaeljs.tmLanguage.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <IncludeInVSIX>true</IncludeInVSIX>
+      <VSIXSubpath>Grammars</VSIXSubpath>
+    </Content>
+    <Content Include="Grammars\language-configuration.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <IncludeInVSIX>true</IncludeInVSIX>
+      <VSIXSubpath>Grammars</VSIXSubpath>
+    </Content>
+    <None Include="publishManifest.json" />
+    <None Include="README.md" />
+    <None Include="LICENSE.md" />
+  </ItemGroup>
+
+</Project>

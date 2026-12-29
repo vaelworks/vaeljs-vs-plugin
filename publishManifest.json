@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "publisher": "vaelworks",
+  "internalName": "vaeljs",
+  "displayName": "VaelJS",
+  "overview": "README.md",
+  "categories": [
+    "Programming Languages"
+  ],
+  "qna": true,
+  "repo": "https://github.com/vaelworks/vaeljs-vs-plugin"
+}

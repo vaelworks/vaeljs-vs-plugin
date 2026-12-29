@@ -1,0 +1,85 @@
+name: Publish Extension
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        type: boolean
+        default: true
+        description: "Build VSIX without publishing to the Visual Studio Marketplace"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build and publish VSIX
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up MSBuild
+        id: setup-msbuild
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
+
+      - name: Verify tag matches VSIX manifest version
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          [xml]$manifest = Get-Content source.extension.vsixmanifest
+          $version = $manifest.PackageManifest.Metadata.Identity.Version
+          $expected = "v$version"
+          if ($env:GITHUB_REF_NAME -ne $expected) {
+            Write-Host "::error::Git tag '$env:GITHUB_REF_NAME' does not match source.extension.vsixmanifest version '$expected'"
+            exit 1
+          }
+
+      - name: Build Release VSIX
+        shell: pwsh
+        run: msbuild VaelJS.csproj /p:Configuration=Release /p:DeployExtension=false /restore
+
+      - name: Locate VSIX
+        id: vsix
+        shell: pwsh
+        run: |
+          $vsix = Get-ChildItem -Recurse -Filter *.vsix |
+            Where-Object { $_.FullName -notmatch '\\obj\\' } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $vsix) {
+            Write-Host "::error::No .vsix produced by the Release build"
+            exit 1
+          }
+          echo "VSIX_PATH=$($vsix.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding ascii
+          Write-Host "VSIX: $($vsix.FullName)"
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vaeljs-vs-vsix
+          path: ${{ env.VSIX_PATH }}
+          retention-days: 14
+
+      - name: Publish to Visual Studio Marketplace (OIDC Trusted Publishing)
+        if: github.event_name == 'push' || inputs.dry_run != true
+        shell: pwsh
+        run: |
+          $publisher = Get-ChildItem "$env:ProgramFiles\Microsoft Visual Studio", "${env:ProgramFiles(x86)}\Microsoft Visual Studio" -Recurse -Filter VsixPublisher.exe -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if (-not $publisher) {
+            Write-Host "::error::VsixPublisher.exe not found on this runner"
+            exit 1
+          }
+          Write-Host "Using VsixPublisher: $($publisher.FullName)"
+          & $publisher.FullName $env:VSIX_PATH -publishManifest publishManifest.json -oidc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

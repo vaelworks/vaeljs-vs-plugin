@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/vsx/manifest/2011" xmlns:d="http://schemas.microsoft.com/vsx/manifest/2016" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Metadata>
+    <Identity Id="vaelworks.vaeljs" Version="0.0.0-alpha.0" Language="en-US" Publisher="vaelworks" />
+    <DisplayName>VaelJS</DisplayName>
+    <Description xml:space="preserve">Syntax highlighting for VaelJS (.vts, .vjs) in Microsoft Visual Studio, using Visual Studio's TextMate grammar support: vael:* and node:* module specifiers, the Vael global, TypeScript/JavaScript keywords, strings and template literals, comments, numbers, functions, and operators.</Description>
+    <GalleryFlags>TrueSingleVsix</GalleryFlags>
+    <Categories>Programming Languages</Categories>
+    <Tags>vaeljs;vjs;vts;typescript;javascript;textmate;syntax highlighting</Tags>
+  </Metadata>
+  <Assets>
+    <Asset Type="Microsoft.VisualStudio.TextMate.Grammar" d:Source="File" Path="Grammars/vaeljs.tmLanguage.json" d:TargetPath="Grammars/vaeljs.tmLanguage.json" />
+    <Asset Type="Microsoft.VisualStudio.TextMate.LanguageConfiguration" d:Source="File" Path="Grammars/language-configuration.json" d:TargetPath="Grammars/language-configuration.json" />
+    <Asset Type="Microsoft.VisualStudio.VsixManifest" d:Source="File" Path="source.extension.vsixmanifest" d:TargetPath="extension.vsixmanifest" />
+  </Assets>
+  <Prerequisites>
+    <Microsoft.VisualStudio.Component.CoreBuild greaterThan="16.0" />
+  </Prerequisites>
+</PackageManifest>
